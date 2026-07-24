@@ -6,12 +6,10 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { isTimestampFresh, verifyGatewaySignature } from '../utils/gateway-identity';
 import { AuthService } from '../../modules/auth/auth.service';
 
-const SESSION_COOKIE_NAME = 'benflux_session';
-
 // benflux-auth owns the session; we don't validate one ourselves. Instead we
-// forward the incoming benflux_session cookie to its /verify endpoint (the
-// same one nginx would call via auth_request, just invoked directly service-
-// to-service) and trust the HMAC-signed X-Benflux-* headers it returns. See
+// forward the incoming session cookie to its /verify endpoint (the same one
+// nginx would call via auth_request, just invoked directly service-to-
+// service) and trust the HMAC-signed X-Benflux-* headers it returns. See
 // apps/api/src/common/utils/gateway-identity.ts for the shared HMAC scheme.
 @Injectable()
 export class GatewayAuthGuard implements CanActivate {
@@ -30,8 +28,15 @@ export class GatewayAuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
+    // Must match benflux-auth's own per-environment cookie naming — dev and
+    // production sessions share the .benfluxgroup.com cookie domain, so each
+    // environment needs its own cookie name to avoid one login overwriting
+    // the other's session.
+    const appEnv = this.configService.get<string>('app.env') ?? 'dev';
+    const sessionCookieName = appEnv === 'production' ? 'benflux_session' : `benflux_session_${appEnv}`;
+
     const request = context.switchToHttp().getRequest<Request>();
-    const sessionCookie = request.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+    const sessionCookie = request.cookies?.[sessionCookieName] as string | undefined;
     if (!sessionCookie) {
       throw new UnauthorizedException('No session');
     }
@@ -46,7 +51,7 @@ export class GatewayAuthGuard implements CanActivate {
     try {
       response = await fetch(`${authApiUrl}/verify`, {
         headers: {
-          cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}`,
+          cookie: `${sessionCookieName}=${sessionCookie}`,
           'x-benflux-service': 'benflux-devtools',
         },
       });

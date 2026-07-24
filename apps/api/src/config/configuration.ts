@@ -27,6 +27,7 @@ export default () => ({
 
   app: {
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+    env: process.env.APP_ENV || 'dev',
   },
 
   bfc: {
