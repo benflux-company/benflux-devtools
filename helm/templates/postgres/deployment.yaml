@@ -16,6 +16,15 @@ spec:
       containers:
         - name: postgres
           image: postgres:16-alpine
+          args:
+            - "-c"
+            - "log_min_messages=warning"
+            - "-c"
+            - "log_checkpoints=off"
+            - "-c"
+            - "log_connections=off"
+            - "-c"
+            - "log_disconnections=off"
           ports:
             - containerPort: 5432
           env:
