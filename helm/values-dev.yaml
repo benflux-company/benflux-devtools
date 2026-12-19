@@ -53,6 +53,8 @@ components:
     ingress:
       enabled: true
       host: devtools-dev.benfluxgroup.com
+      # Réservé au VPN : Next.js 14 de cet outil a une faille critique (CVE-2026-75604).
+      whitelist: "10.42.0.0/16"
     gateway:
       enabled: false
     autoscaling:

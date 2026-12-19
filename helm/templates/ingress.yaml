@@ -8,6 +8,10 @@ metadata:
   namespace: {{ $.Release.Namespace }}
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    {{- with $comp.ingress.whitelist }}
+    # Accès réservé (VPN Tailscale, réseau du cluster).
+    nginx.ingress.kubernetes.io/whitelist-source-range: {{ . | quote }}
+    {{- end }}
 spec:
   ingressClassName: nginx
   rules:
