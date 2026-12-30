@@ -43,7 +43,7 @@ components:
     replicaCount: 1
     image:
       repository: ghcr.io/benflux-company/benflux-devtools-web
-      tag: f6da63b479efd13af7ddf84543f0af2a90117d53
+      tag: 75798d53e305cede7e52a6dd5f0d887aa5adf623
       pullPolicy: Always
     service:
       port: 80
